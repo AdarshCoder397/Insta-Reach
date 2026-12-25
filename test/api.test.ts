@@ -1,7 +1,7 @@
 // Runs the real server against a throwaway database and a fake Instagram.
 import { after, before, test } from 'node:test'; import assert from 'node:assert/strict';
 import { createServer } from 'node:http'; import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { dayOf } from '../shared/logic.ts';
 const dir = mkdtempSync(join(tmpdir(), 'desk-')); const PORT = 4899, IG = 4898; const base = `http://localhost:${PORT}`; const TOKEN = 'IGTESTTOKEN_abcdefghijklmnop';
 let srv: ChildProcess; let convs: any[] = []; const sent: any[] = [];
 const ig = createServer((q, r) => {
@@ -56,7 +56,9 @@ test('instagram: a closed 24h window is refused', async () => {
   const r = await J('/api/conversations/c2/reply', { text: 'hi' }); assert.equal(r.s, 400); assert.match(r.j.error, /24-hour/); assert.equal(sent.length, 1);
 });
 test('daily limit and pause are enforced by the server', async () => {
-  await upload('m.csv', 'username\nu1\nu2\n'); const acc = (await J('/api/state')).j.accounts[0]; await J(`/api/accounts/${acc.id}`, { cap: 2 }, 'PUT');
+  await upload('m.csv', 'username\nu1\nu2\n'); const st = (await J('/api/state')).j; const acc = st.accounts[0];
+  const today = st.leads.filter((l: any) => l.dm_at && dayOf(l.dm_at) === dayOf(new Date())).length; // the synced DM is yesterday's just after midnight
+  await J(`/api/accounts/${acc.id}`, { cap: today + 1 }, 'PUT');
   assert.equal((await act((await get('u1')).id, { type: 'first_dm', version: 'B', account_id: acc.id })).s, 200);
   const r = await act((await get('u2')).id, { type: 'first_dm', version: 'B', account_id: acc.id }); assert.equal(r.s, 400); assert.match(r.j.error, /Daily limit/);
 });
