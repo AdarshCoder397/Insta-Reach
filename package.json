@@ -1,0 +1,38 @@
+{
+  "name": "insta-reach",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build web && node desktop/bundle.mjs",
+    "app": "npm run build && electron .",
+    "package": "npm run build && node desktop/package.mjs",
+    "start": "node server/cli.ts",
+    "test": "node --test --test-timeout=30000 test/*.test.ts",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@hono/node-server": "^2.2.0",
+    "fflate": "^0.8.4",
+    "hono": "^5.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "productName": "Insta-Reach",
+  "description": "A Mac app that organizes Instagram outreach: daily queue, follow-ups, inbox, pipeline and results.",
+  "main": "build/main.mjs"
+}

@@ -1,0 +1,15 @@
+# personal data and keys: never commit
+data/
+*.db
+*.db-*
+*.xlsx
+*.csv
+secrets.json
+.env*
+# built or local
+node_modules/
+build/
+web/dist/
+release/
+.DS_Store
+.claude/
